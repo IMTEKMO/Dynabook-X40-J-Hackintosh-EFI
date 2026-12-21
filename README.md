@@ -1,5 +1,12 @@
 # Dynabook X40-J Hackintosh-EFI
 
+<img width="800" height="599" alt="image" src="https://github.com/user-attachments/assets/5f766ad6-b870-46d7-a481-8fbfa91ea2e6" />
+
+<img width="800" height="599" alt="image" src="https://github.com/user-attachments/assets/c8f87fd8-a942-4500-b703-6f2e9260b45a" />
+
+<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/b968a695-dfef-47a8-aaf2-babb3a1b8a03" />
+
+
 Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+），重点优化 Tiger Lake 核显稳定性，并整理 S0ix、蓝牙、音频、触控板、亮度、HDMI 等驱动配置。
 
 > 配置中的 SMBIOS 已脱敏为占位符，使用前请按[第 6 节](#6-使用说明)生成并替换。所有第三方驱动的许可证与来源索引见 [`EFI/ThirdPartyLicenses/README.md`](EFI/ThirdPartyLicenses/README.md)。
