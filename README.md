@@ -41,9 +41,9 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 
 | 功能 | 状态 | 说明 |
 |------|------|------|
-| Wi-Fi | ✅ | ForbiddenItlwm 0.7.0（Tahoe / Sequoia 按内核版本条件加载）。 |
+| Wi-Fi | ✅ | ForbiddenItlwm-Tahoe 0.8.0-alpha.1（含 macOS 26.7.4 25G429 校验）/ ForbiddenItlwm-Sequoia 0.7.0（按内核版本条件加载）。 |
 | 蓝牙 | ✅ | IntelBluetoothFirmware 2.5.4 + BlueToolFixup 2.7.3 + BTLEAdvFixup-Tahoe 0.9.14（`-btleadv`）；修复连接蓝牙键盘导致系统蓝牙开关关闭的问题。 |
-| AirDrop | ⚠️ | 依赖 `-btleadv` 与 BTLEAdvFixup；未单独复测双向传文件。 |
+| AirDrop | ✅ | ForbiddenItlwm-Tahoe 0.8.0-alpha.1（支持 25G429）+ BTLEAdvFixup-Tahoe 0.9.14 + `-btleadv`；重启后已确认 `awdl0` 存在、`ItlwmAWDLBuildCheck = verified`、`ItlwmAWDLMiState = on`，隔空投送可用。此前 0.7.0 因 `25G429` 未在内置校验列表而显示 `blocked: unverified macOS build`。 |
 | USB | ✅ | USBToolBox 1.2.0 + UTBMap 1.1 定制端口表。 |
 | 睡眠 / 唤醒 | ✅ | S0ixStandby 0.10.11 + `SSDT-DEEPIDLE.aml` + pmset；本机已验证短时/中午睡眠正常唤醒，长时间待机耗电未复测。 |
 | 内屏（息屏）唤醒 | ✅ | 已验证熄屏/睡眠恢复；长时间熄屏场景待复测。 |
@@ -133,6 +133,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 ## 8. 版本与更新
 
 - 当前版本：2026-12-21 初始公开版，分支 `main`。
+- AirDrop 修复：ForbiddenItlwm-Tahoe 升级至 0.8.0-alpha.1（内置 macOS 26.7.4 `25G429` AWDL 校验；此前 0.7.0 会以 `blocked: unverified macOS build` 拦截 AWDL），BTLEAdvFixup-Tahoe 0.9.14 与 `-btleadv` 保持不变。重启后已验证：`awdl0` 存在、`ItlwmAWDLBuildCheck = verified`、`ItlwmAWDLMiState = on`、`BTLEAdvHookRouted = 1`、`BTLEAdvVerifyHook = 1`、`BTLEAdvPatchedPages = 8`，隔空投送可用。
 - 验证状态：macOS 26.7.4（25G429）冷启动微信 Metal shader 编译测试通过，无 GPU hang / panic。
 - 变更记录见 git 提交历史；发布 Releases 时建议附打包好的 EFI zip 与 SHA-256 校验文件。
 
@@ -180,11 +181,11 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 
 | 驱动 | 版本 | 状态 | 作用 / 说明 |
 |------|------|------|------------|
-| ForbiddenItlwm-Tahoe | 0.7.0 | 启用（25.0–25.99） | macOS 26 Tahoe Intel Wi-Fi |
+| ForbiddenItlwm-Tahoe | 0.8.0-alpha.1 | 启用（25.0–25.99） | macOS 26 Tahoe Intel Wi-Fi 与 AirDrop/AWDL（含 25G429） |
 | ForbiddenItlwm-Sequoia | 0.7.0 | 启用（24.2–24.99） | macOS 15 Sequoia Intel Wi-Fi |
 | IntelBluetoothFirmware | 2.5.4 | 启用 | Intel 蓝牙固件加载 |
 | BlueToolFixup | 2.7.3 | 启用（21.0+） | 蓝牙工具链修复 |
-| BTLEAdvFixup-Tahoe | 0.9.14 | 启用（25.0–25.99） | Tahoe 蓝牙连接/广播修复（`-btleadv`） |
+| BTLEAdvFixup-Tahoe | 0.9.14 | 启用（25.0–25.99） | Tahoe 蓝牙连接/广播修复（`-btleadv`，二进制与 ForbiddenItlwm 0.8.0-alpha.1 发布包一致） |
 | BTLEAdvFixup-Sequoia | 0.9.13 | 禁用（24.2–24.99） | Sequoia 对应版本（文件保留；在 Sequoia 上请改用此版本） |
 | IntelBTPatcher | 2.5.4 | 禁用 | 蓝牙补丁（当前方案未启用） |
 | IntelMausi | 1.0.8 | 禁用 | Intel 有线网卡驱动（本机未使用） |
@@ -220,7 +221,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | `-tgldmic` | 启用 TGLDmic 数字麦克风 |
 | `-itlwmlidwake` | Intel Wi-Fi 合盖唤醒相关 |
 | `keepsyms=1` | panic 时保留内核符号便于分析 |
-| `-btleadv` | 启用 BTLEAdvFixup |
+| `-btleadv` | 启用 BTLEAdvFixup（AirDrop 蓝牙 LE 广播补丁；ForbiddenItlwm-Tahoe 0.8.0-alpha.1 已内置 25G429 校验，无需再添加 `-itlawdlanybuild`） |
 | `-wex-hdmi-clock600` | HDMI 时钟 600MHz 修复 |
 | `-wex-hdmi-scdc-write` | HDMI SCDC 写入修复 |
 | `-s0ixacnortc` | S0ixStandby：ACPI/RTC 相关处理 |
@@ -309,6 +310,10 @@ pmset -g assertions
 
 # 查看是否有新的 GPU hang / 硬件报错
 /usr/bin/log show --last 20m --predicate 'process == "kernel" AND (eventMessage CONTAINS "Signaling hardware error" OR eventMessage CONTAINS "GPURestart" OR eventMessage CONTAINS "no channel associated" OR eventMessage CONTAINS "has become stuck")'
+
+# 查看 AirDrop / AWDL 状态（安装新驱动后重启再执行）
+ifconfig awdl0
+ioreg -l -w0 | grep -E 'ItlwmAWDLBuildCheck|ItlwmAWDLMiState|BTLEAdvHookRouted|BTLEAdvVerifyHook|BTLEAdvPatchedPages|ITLAWDL'
 ```
 
 正常启动后应看到：
@@ -317,5 +322,6 @@ pmset -g assertions
 - `TGLGpuRecReady = Yes`、`TGLGpuRecWithPOSH = No`（配合 `-wex-tgl-no-posh`）
 - `TGLStampFixReady = Yes`
 - `TGLGpuRecLive` revision 2，flags 为 `3`（Registers + Stamps）
+- `awdl0` 接口存在；`ItlwmAWDLBuildCheck = verified`；`BTLEAdvHookRouted = 1`、`BTLEAdvVerifyHook = 1`、`BTLEAdvPatchedPages` 大于 0（同时需保持 Wi-Fi 已连接网络）
 
 若出现 GPU 相关异常、睡眠无法唤醒或系统更新后驱动失效，建议先回滚到可用的完整 EFI 备份，并附上 `ioreg` 输出与最近的内核日志再排查。

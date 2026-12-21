@@ -4,8 +4,8 @@
 
 | 组件 | 许可文件 | 对应源码 / 上游 |
 | --- | --- | --- |
-| ForbiddenItlwm 0.7.0（Tahoe / Sequoia 条件加载） | [驱动](ForbiddenItlwm.txt)、[Intel 固件](ForbiddenItlwm-Intel-Firmware.txt) | [d11dfc9 源码归档](https://github.com/retropineaple/ForbiddenItlwm/archive/d11dfc95d4156fa91c9eb6d5283b93d218a7bc0a.tar.gz) |
-| BTLEAdvFixup 0.9.14（Tahoe）/ 0.9.13（Sequoia） | [BTLEAdvFixup](BTLEAdvFixup.txt) | [d11dfc9 的 BTLEAdvFixup](https://github.com/retropineaple/ForbiddenItlwm/tree/d11dfc95d4156fa91c9eb6d5283b93d218a7bc0a/BTLEAdvFixup) |
+| ForbiddenItlwm 0.8.0-alpha.1（Tahoe）/ 0.7.0（Sequoia） | [驱动](ForbiddenItlwm.txt)、[Intel 固件](ForbiddenItlwm-Intel-Firmware.txt) | [v0.8.0-alpha.1 源码](https://github.com/retropineaple/ForbiddenItlwm/tree/v0.8.0-alpha.1)（Tahoe）、[d11dfc9 源码归档](https://github.com/retropineaple/ForbiddenItlwm/archive/d11dfc95d4156fa91c9eb6d5283b93d218a7bc0a.tar.gz)（Sequoia） |
+| BTLEAdvFixup 0.9.14（Tahoe）/ 0.9.13（Sequoia） | [BTLEAdvFixup](BTLEAdvFixup.txt) | [v0.8.0-alpha.1 的 BTLEAdvFixup](https://github.com/retropineaple/ForbiddenItlwm/tree/v0.8.0-alpha.1/BTLEAdvFixup)（Tahoe）、[d11dfc9 的 BTLEAdvFixup](https://github.com/retropineaple/ForbiddenItlwm/tree/d11dfc95d4156fa91c9eb6d5283b93d218a7bc0a/BTLEAdvFixup)（Sequoia） |
 | IntelBluetoothFirmware、IntelBTPatcher 2.5.4 | [驱动](IntelBluetoothFirmware.txt)、[Intel 固件](IntelBluetoothFirmware-Intel-Firmware.txt) | [9c305e2 源码归档](https://github.com/lshbluesky/IntelBluetoothFirmware/archive/9c305e2e51b3c7d563e80068300163671b38a62b.tar.gz) |
 | S0ixStandby 0.10.11 | [S0ixStandby](S0ixStandby.txt) | [v0.10.11 源码](https://github.com/labrouss/S0ixStandby/tree/v0.10.11) |
 | TGLDmic 0.5.0 | [TGLDmic](TGLDmic.txt) | [v0.5.0 源码](https://github.com/labrouss/TGLDmic/tree/v0.5.0) |
