@@ -1,8 +1,8 @@
 # Dynabook X40-J Hackintosh-EFI
 
-<img width="800" height="599" alt="image" src="https://github.com/user-attachments/assets/c8f87fd8-a942-4500-b703-6f2e9260b45a" />
-
 <img width="800" height="599" alt="image" src="https://github.com/user-attachments/assets/5f766ad6-b870-46d7-a481-8fbfa91ea2e6" />
+
+<img width="800" height="599" alt="image" src="https://github.com/user-attachments/assets/c8f87fd8-a942-4500-b703-6f2e9260b45a" />
 
 <img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/b968a695-dfef-47a8-aaf2-babb3a1b8a03" />
 
