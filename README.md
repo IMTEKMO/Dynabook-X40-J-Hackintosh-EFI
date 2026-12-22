@@ -65,7 +65,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 
 | 问题 | 现状 / 处理 |
 |------|------------|
-| GPU hang / WindowServer watchdog panic | 已通过 WhateverXe 0.9.0 `feat/tgl-stampfix` 与 `-wex-tgl-no-posh`、`-wex-tgl-gpurec`、`-wex-tgl-stampfix` 解决微信冷启动 Metal 编译场景；其他高负载场景继续观察。 |
+| GPU hang / WindowServer watchdog panic | 已通过 WhateverXe 0.9.0 `feat/tgl-stampfix` 与 `-wex-tgl-no-posh`、`-wex-tgl-gpurec`、`-wex-tgl-stampfix` 解决微信冷启动 Metal 编译场景，并加入 TGL CSB12 同提交重复事件恢复逻辑，避免重复 completion 在无匹配队列时触发内核 panic；其他高负载场景继续观察。 |
 | 长时间睡眠耗电 / 异常唤醒 | 本机短时睡眠与唤醒正常；整夜待机与耗电未复测。若遇异常自动唤醒，建议优先用电源键唤醒。 |
 | 关机偶发 `shutdown_stall_*.shutdownStall` | 属于用户态守护进程退出慢触发的 1 秒采样报告，非 kernel panic；新会话可正常启动。 |
 | 部分驱动默认关闭 | Realtek 读卡器、VoodooSMBus、VoodooRMI、DeepIdleInputWake、IntelBTPatcher 默认关闭，按需启用并自行测试。 |
@@ -75,12 +75,13 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 
 ## 5. WEX（WhateverXe）改进点
 
-本版使用 WhateverXe 0.9.0 自定义构建（基于 `lppsuixn/WhateverXe` `feat/tgl-stampfix` 提交 `1b928879ed56f455b32dff9ba2f6c7d8eceb0321`，含 Type-C 冷启动训练租约修复，二进制 SHA-256 `95d4ef2b427ec8cd182e1af87aba9499120df887556063053f12dc70a8ae4a89`）。驱动改进与显示修正如下：
+本版使用 WhateverXe 0.9.0 自定义构建（基于 `lppsuixn/WhateverXe` `feat/tgl-stampfix` 提交 `1b928879ed56f455b32dff9ba2f6c7d8eceb0321`，含 Type-C 冷启动训练租约修复与 TGL CSB12 同提交重复事件恢复，二进制 SHA-256 `d0231c79dc32bace553c367d9e2111e9e35a85c15824757e1c384bb65a9d1b3c`）。驱动改进与显示修正如下：
 
 | 解决的问题 | 启动参数 |
 |-----------|---------|
 | 微信 / Metal shader 编译时 TGL 核显 hang，孤儿 stamp 引发 `GPURestartSkipped` 活锁并最终 WindowServer watchdog panic | `-wex-tgl-no-posh`、`-wex-tgl-gpurec`、`-wex-tgl-stampfix` |
 | 睡眠唤醒后 CSB12 状态不同步 | `-wex-tgl-s0-csb-resync` |
+| TGL CSB12 同提交重复 completion（同 context/counter、`newQueue=0`）触发调度器内核 panic | 无需新增启动参数；active bank 两个 work item 的 context ID 匹配时走原生 ElementSwitch，否则作为过期完成忽略 |
 | 原生 HDMI 的 4K@60Hz 模式无法选择或周期性黑闪 | `-wex-hdmi-clock600` 与 `-wex-hdmi-scdc-write` 一起启用 |
 | 驱动接管时因异常显示时钟导致内屏黑屏 | `-wex-cdclk-sanitize` |
 | 开机亮度偏低 | `-wex-blfix` |
@@ -94,6 +95,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 - `TGLGpuRecLive` revision 2，flags 为 `3`（Registers + Stamps）
 - `TGLRecoverySinglePassReady = Yes`、`TGLRecoverySinglePassRequested = Yes`、`TGLResetDomainPollReady = Yes`，`TGLRecoveryLive` 全 0
 - 冷启动微信并集中编译 Metal shader 后，内核日志无 `Signaling hardware error`、`GPURestartSkipped`、`no channel associated`、`display ... has become stuck`，无新增 panic
+- 加载 CSB12 重复事件恢复候选（`d0231c79…`）后：`TGLGpuRecLive` 无 GPU reset，`TGLCSB12Live` 已就绪引擎 `error = 0`；该恢复路径本身仍待后续硬件触发回归
 
 ## 6. 使用说明
 
@@ -133,7 +135,8 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 
 ## 8. 版本与更新
 
-- 当前版本：2026-12-22，分支 `main`。
+- 当前版本：2026-12-23，分支 `main`。
+- TGL CSB12 重复事件恢复：新增同提交重复 completion 的窄范围恢复，匹配 active bank 双 work item context 时走原生 ElementSwitch，否则作为过期完成忽略，避免原 fail-stop 内核 panic；更新 WhateverXe 二进制（SHA-256 `d0231c79dc32bace553c367d9e2111e9e35a85c15824757e1c384bb65a9d1b3c`）。重启加载后已确认 `TGLGpuRecLive` 无 reset、`TGLCSB12Live` error = 0，重复事件场景待后续硬件回归。
 - Type-C 冷启动修复：修复开机前已连接 Type-C 显示器（DP Alt Mode）时冷启动后保持黑屏、需断开重启后再连接才显示的问题；更新 WhateverXe 二进制（SHA-256 `95d4ef2b427ec8cd182e1af87aba9499120df887556063053f12dc70a8ae4a89`），已通过冷启动直连外接显示实测。
 - 摄像头验证：内置摄像头随 USB 定制映射启用，本机已验证可用。
 - 2026-12-21 初始公开版；AirDrop 修复：ForbiddenItlwm-Tahoe 升级至 0.8.0-alpha.1（内置 macOS 26.7.4 `25G429` AWDL 校验；此前 0.7.0 会以 `blocked: unverified macOS build` 拦截 AWDL），BTLEAdvFixup-Tahoe 0.9.14 与 `-btleadv` 保持不变。重启后已验证：`awdl0` 存在、`ItlwmAWDLBuildCheck = verified`、`ItlwmAWDLMiState = on`、`BTLEAdvHookRouted = 1`、`BTLEAdvVerifyHook = 1`、`BTLEAdvPatchedPages = 8`，隔空投送可用。
