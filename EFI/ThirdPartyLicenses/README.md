@@ -20,4 +20,4 @@
 
 ## 其他组件
 
-Lilu、VirtualSMC、AppleALC、BlueToolFixup、BrightnessKeys、VoodooPS2Controller、IntelMausi、USBToolBox、VoodooI2C/VoodooGPIO/VoodooInput、VoodooSMBus、VoodooRMI、RealtekCardReader、HfsPlus/OpenRuntime/OpenCanopy 等组件按其各自上游项目（主要为 Acidanthera 及相关作者）的许可证分发；本目录保留主要随 EFI 重新打包/修改组件的许可证与上游索引。
+Lilu、VirtualSMC、AppleALC、BlueToolFixup、BrightnessKeys、VoodooPS2Controller、USBToolBox、VoodooI2C/VoodooGPIO/VoodooInput、VoodooSMBus、VoodooRMI、RealtekCardReader、HfsPlus/OpenRuntime/OpenCanopy 等组件按其各自上游项目（主要为 Acidanthera 及相关作者）的许可证分发；本目录保留主要随 EFI 重新打包/修改组件的许可证与上游索引。

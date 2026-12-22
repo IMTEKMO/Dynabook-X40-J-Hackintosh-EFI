@@ -6,8 +6,11 @@ echo "系统将请求管理员认证，以检查并修复登录壁纸读取权�
 set repair to "set -eu
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
-u=057CD0A5-9660-41E9-B7B4-B8DCF3B7224A
-[ \"$(dscl . -read /Users/leon GeneratedUID)\" = \"GeneratedUID: $u\" ] || exit 2
+user=$(/usr/bin/stat -f %Su /dev/console)
+[ -n \"$user\" ] && [ \"$user\" != root ] || exit 2
+record=$(/usr/bin/dscl . -read \"/Users/$user\" GeneratedUID) || exit 2
+u=${record#GeneratedUID: }
+[ -n \"$u\" ] && [ \"$u\" != \"$record\" ] || exit 2
 cd /private/var/db
 p=Wallpapers/$u
 f=$p/Wallpaper.png

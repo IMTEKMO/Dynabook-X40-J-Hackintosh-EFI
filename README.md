@@ -7,7 +7,7 @@
 <img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/b968a695-dfef-47a8-aaf2-babb3a1b8a03" />
 
 
-Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+），重点优化 Tiger Lake 核显稳定性，并整理 S0ix、蓝牙、音频、触控板、亮度、HDMI 等驱动配置。
+Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+），重点优化 Tiger Lake 核显稳定性，并整理 S0ix、蓝牙、音频、摄像头、触控板、亮度、HDMI 等驱动配置。
 
 > 配置中的 SMBIOS 已脱敏为占位符，使用前请按[第 6 节](#6-使用说明)生成并替换。所有第三方驱动的许可证与来源索引见 [`EFI/ThirdPartyLicenses/README.md`](EFI/ThirdPartyLicenses/README.md)。
 
@@ -56,10 +56,10 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | GPU 加速（Metal） | ✅ | WhateverXe 0.9.0（`feat/tgl-stampfix`）+ `-wex-tgl-no-posh -wex-tgl-gpurec -wex-tgl-stampfix`；冷启动微信 Metal shader 编译不再 hang / panic。 |
 | H.264 / HEVC 硬解 | ⚠️ | 随核显驱动启用，未单独复测。 |
 | 外接 HDMI | ⚠️ | 已启用 `-wex-hdmi-clock600`、`-wex-hdmi-scdc-write`；未单独复测 4K@60Hz。 |
-| 内置摄像头 | ⚠️ | 随 USB 映射启用，未单独复测。 |
-| 外接 Type-C 扩展坞视频 | ⚠️ | 未单独验证。 |
+| 外接 Type-C 显示器（DP Alt Mode） | ✅ | 已修复开机前已连接 Type-C 显示器时冷启动后保持黑屏、需断开重启后再连接才显示的问题；冷启动直连外接显示已实测。 |
+| 内置摄像头 | ✅ | 随 USB 定制映射启用，本机已验证摄像头可用。 |
+| 外接 Type-C 扩展坞视频 | ⚠️ | 扩展坞其他接口未单独验证。 |
 | TF（microSD）卡槽 | ⏸ 默认关闭 | RealtekCardReader 0.9.8 / Friend 1.0.5 已保留但禁用，避免影响 S0ix 稳定性。 |
-| 有线网卡 | ⏸ 默认关闭 | IntelMausi 1.0.8 默认禁用（本机未使用）。 |
 
 ## 4. 已知问题
 
@@ -68,14 +68,14 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | GPU hang / WindowServer watchdog panic | 已通过 WhateverXe 0.9.0 `feat/tgl-stampfix` 与 `-wex-tgl-no-posh`、`-wex-tgl-gpurec`、`-wex-tgl-stampfix` 解决微信冷启动 Metal 编译场景；其他高负载场景继续观察。 |
 | 长时间睡眠耗电 / 异常唤醒 | 本机短时睡眠与唤醒正常；整夜待机与耗电未复测。若遇异常自动唤醒，建议优先用电源键唤醒。 |
 | 关机偶发 `shutdown_stall_*.shutdownStall` | 属于用户态守护进程退出慢触发的 1 秒采样报告，非 kernel panic；新会话可正常启动。 |
-| 部分驱动默认关闭 | Realtek 读卡器、IntelMausi、VoodooSMBus、VoodooRMI、DeepIdleInputWake、IntelBTPatcher 默认关闭，按需启用并自行测试。 |
+| 部分驱动默认关闭 | Realtek 读卡器、VoodooSMBus、VoodooRMI、DeepIdleInputWake、IntelBTPatcher 默认关闭，按需启用并自行测试。 |
 | macOS 15 Sequoia | 条件驱动条目保留但未本机验证；使用前按第 1 节调整 BTLEAdvFixup。 |
 | 签名与系统组件 | WhateverXe 为自定义编译版本；请保持 AMFIAnchor / AMFIAnchorInjector 启用与 `SecureBootModel=Disabled`，并确保系统内已安装 WhateverXe-Graphics 0.4.6 运行组件（本机已安装 `org.b00t0x.WhateverXe.Common` / `org.b00t0x.WhateverXe.Tahoe` 0.4.6）。不要手动修改 `/Library/Extensions` 或系统卷里的已签名 kext。 |
 | 其他 X40-J 批次 / BIOS | 仅在本机验证；不同批次、BIOS 版本或系统版本可能需要调整 ACPI / 驱动。 |
 
 ## 5. WEX（WhateverXe）改进点
 
-本版使用 WhateverXe 0.9.0 自定义构建（`lppsuixn/WhateverXe` `feat/tgl-stampfix`，提交 `1b928879ed56f455b32dff9ba2f6c7d8eceb0321`，二进制 SHA-256 `bd05248cb5ebd7cb81772e3a9ca18be7c05d13415576c5c5bb6a70dd5b7390a3`）。驱动改进与显示修正如下：
+本版使用 WhateverXe 0.9.0 自定义构建（基于 `lppsuixn/WhateverXe` `feat/tgl-stampfix` 提交 `1b928879ed56f455b32dff9ba2f6c7d8eceb0321`，含 Type-C 冷启动训练租约修复，二进制 SHA-256 `95d4ef2b427ec8cd182e1af87aba9499120df887556063053f12dc70a8ae4a89`）。驱动改进与显示修正如下：
 
 | 解决的问题 | 启动参数 |
 |-----------|---------|
@@ -85,6 +85,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | 驱动接管时因异常显示时钟导致内屏黑屏 | `-wex-cdclk-sanitize` |
 | 开机亮度偏低 | `-wex-blfix` |
 | 显示休眠 DC6 相关异常 | `-nodisplaysleepDC6` |
+| 开机前已连接 Type-C 显示器时冷启动后保持黑屏，需断开重启后再连接才显示 | 无需新增启动参数；修复训练租约对固件遗留 DDI 时钟选择器的误判 |
 
 本机 `ioreg` 验证状态：
 
@@ -107,7 +108,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
    | `SystemUUID` | `12345678-1234-4321-8765-1234567890AB` |
    | `ROM` | `112233445566`（6 字节） |
 
-   首次安装可用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 选择 `MacBookPro16,2` 生成三码并替换；`ROM` 通常取本机有线网卡 MAC 或随机 6 字节值。不要使用占位符登录 Apple ID / iCloud。
+   首次安装可用 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 选择 `MacBookPro16,2` 生成三码并替换；`ROM` 通常取本机无线网卡 MAC 或随机 6 字节值。不要使用占位符登录 Apple ID / iCloud。
 4. **安装核显运行组件（必装）**：进入 macOS 后，安装配套的 [WhateverXe-Graphics-0.4.6.pkg](https://github.com/b00t0x/WhateverXe-Graphics/releases/download/v0.4.6/WhateverXe-Graphics-0.4.6.pkg) 并重启（本机已安装 0.4.6）。EFI 已包含 AMFIAnchor 与 Injector，请保持启用，不要混入旧 AMFIPass Mod。
 5. **内置麦克风组件**：EFI 已包含 `TGLDmic.kext`（0.5.0），系统侧需存在 `/Library/Audio/Plug-Ins/HAL/TGLDmic.driver`（本机已存在 0.5.0）。若新系统未出现 `Internal Microphone (TGLDmic)`，请安装对应的 TGLDmic HAL 包后重启。
 6. **睡眠与 `pmset` 建议**：本 EFI 的睡眠/唤醒参数已写在 `config.plist` 的 `NVRAM → Add → boot-args`，无需重复添加。若之前按旧版说明关闭过睡眠，先恢复 `sudo pmset -a disablesleep 0`，再按需执行：
@@ -132,8 +133,10 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 
 ## 8. 版本与更新
 
-- 当前版本：2026-12-21 初始公开版，分支 `main`。
-- AirDrop 修复：ForbiddenItlwm-Tahoe 升级至 0.8.0-alpha.1（内置 macOS 26.7.4 `25G429` AWDL 校验；此前 0.7.0 会以 `blocked: unverified macOS build` 拦截 AWDL），BTLEAdvFixup-Tahoe 0.9.14 与 `-btleadv` 保持不变。重启后已验证：`awdl0` 存在、`ItlwmAWDLBuildCheck = verified`、`ItlwmAWDLMiState = on`、`BTLEAdvHookRouted = 1`、`BTLEAdvVerifyHook = 1`、`BTLEAdvPatchedPages = 8`，隔空投送可用。
+- 当前版本：2026-12-22，分支 `main`。
+- Type-C 冷启动修复：修复开机前已连接 Type-C 显示器（DP Alt Mode）时冷启动后保持黑屏、需断开重启后再连接才显示的问题；更新 WhateverXe 二进制（SHA-256 `95d4ef2b427ec8cd182e1af87aba9499120df887556063053f12dc70a8ae4a89`），已通过冷启动直连外接显示实测。
+- 摄像头验证：内置摄像头随 USB 定制映射启用，本机已验证可用。
+- 2026-12-21 初始公开版；AirDrop 修复：ForbiddenItlwm-Tahoe 升级至 0.8.0-alpha.1（内置 macOS 26.7.4 `25G429` AWDL 校验；此前 0.7.0 会以 `blocked: unverified macOS build` 拦截 AWDL），BTLEAdvFixup-Tahoe 0.9.14 与 `-btleadv` 保持不变。重启后已验证：`awdl0` 存在、`ItlwmAWDLBuildCheck = verified`、`ItlwmAWDLMiState = on`、`BTLEAdvHookRouted = 1`、`BTLEAdvVerifyHook = 1`、`BTLEAdvPatchedPages = 8`，隔空投送可用。
 - 验证状态：macOS 26.7.4（25G429）冷启动微信 Metal shader 编译测试通过，无 GPU hang / panic。
 - 变更记录见 git 提交历史；发布 Releases 时建议附打包好的 EFI zip 与 SHA-256 校验文件。
 
@@ -188,7 +191,6 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | BTLEAdvFixup-Tahoe | 0.9.14 | 启用（25.0–25.99） | Tahoe 蓝牙连接/广播修复（`-btleadv`，二进制与 ForbiddenItlwm 0.8.0-alpha.1 发布包一致） |
 | BTLEAdvFixup-Sequoia | 0.9.13 | 禁用（24.2–24.99） | Sequoia 对应版本（文件保留；在 Sequoia 上请改用此版本） |
 | IntelBTPatcher | 2.5.4 | 禁用 | 蓝牙补丁（当前方案未启用） |
-| IntelMausi | 1.0.8 | 禁用 | Intel 有线网卡驱动（本机未使用） |
 
 ### USB / 电源 / 读卡器
 
@@ -206,7 +208,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 当前 `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`：
 
 ```text
--allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-blfix -tgldmic -itlwmlidwake keepsyms=1 -btleadv -wex-hdmi-clock600 -wex-hdmi-scdc-write -s0ixacnortc -s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixlans0ix -s0ixlanphyreach -s0ixlanpm -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixtpmidle -nodisplaysleepDC6 -wex-tgl-s0-csb-resync -wex-tgl-no-posh -wex-tgl-gpurec -wex-tgl-stampfix
+-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-blfix -tgldmic -itlwmlidwake keepsyms=1 -btleadv -wex-hdmi-clock600 -wex-hdmi-scdc-write -s0ixacnortc -s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixtpmidle -nodisplaysleepDC6 -wex-tgl-s0-csb-resync -wex-tgl-no-posh -wex-tgl-gpurec -wex-tgl-stampfix
 ```
 
 | 参数 | 说明 |
@@ -230,9 +232,6 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | `s0ixishdelay=240` | S0ixStandby：ISH 延迟（240） |
 | `-s0ixhdapm` | S0ixStandby：HDA 电源管理 |
 | `s0ixhdapg=0` | S0ixStandby：HDA PG 参数 |
-| `-s0ixlans0ix` | S0ixStandby：有线网卡 S0ix |
-| `-s0ixlanphyreach` | S0ixStandby：LAN PHY 相关 |
-| `-s0ixlanpm` | S0ixStandby：LAN 电源管理 |
 | `-s0ixpwrbtnwake` | S0ixStandby：电源键唤醒 |
 | `-s0ixecfilter` | S0ixStandby：EC 事件过滤 |
 | `s0ixecignore=11,` | S0ixStandby：忽略 EC 事件 11 |

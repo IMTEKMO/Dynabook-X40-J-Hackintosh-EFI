@@ -1716,24 +1716,6 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>IntelMausi.kext</string>
-				<key>Comment</key>
-				<string>IntelMausi v1.0.8 Release</string>
-				<key>Enabled</key>
-				<false/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/IntelMausi</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string></string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
-				<string>x86_64</string>
-				<key>BundlePath</key>
 				<string>S0ixStandby.kext</string>
 				<key>Comment</key>
 				<string>S0ixStandby v0.10.11 Release</string>
@@ -2061,7 +2043,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-blfix -tgldmic -itlwmlidwake keepsyms=1 -btleadv -wex-hdmi-clock600 -wex-hdmi-scdc-write -s0ixacnortc -s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixlans0ix -s0ixlanphyreach -s0ixlanpm -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixtpmidle -nodisplaysleepDC6 -wex-tgl-s0-csb-resync -wex-tgl-no-posh -wex-tgl-gpurec -wex-tgl-stampfix</string>
+				<string>-allow3d -disablegfxfirmware -igfxdvmt -vi2c-force-polling alcid=11 -wex-cdclk-sanitize -wex-blfix -tgldmic -itlwmlidwake keepsyms=1 -btleadv -wex-hdmi-clock600 -wex-hdmi-scdc-write -s0ixacnortc -s0ixd3 -s0ixishpm s0ixishdelay=240 -s0ixhdapm s0ixhdapg=0 -s0ixpwrbtnwake -s0ixecfilter s0ixecignore=11, -s0ixrtsxpm -s0ixtpmidle -nodisplaysleepDC6 -wex-tgl-s0-csb-resync -wex-tgl-no-posh -wex-tgl-gpurec -wex-tgl-stampfix</string>
 				<key>csr-active-config</key>
 				<data>
 				AwgAAA==
