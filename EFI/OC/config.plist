@@ -72,9 +72,9 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>G83 power-button wake: arm EC GPE 0x6E on Darwin</string>
+				<string>X40-J power-button wake: add _PRW EC GPE 0x6E to PWRB (historical G83 name)</string>
 				<key>Enabled</key>
-				<false/>
+				<true/>
 				<key>Path</key>
 				<string>SSDT-G83-PWRWAKE.aml</string>
 			</dict>

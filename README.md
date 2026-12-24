@@ -45,7 +45,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | 蓝牙 | ✅ | IntelBluetoothFirmware 2.5.4 + BlueToolFixup 2.7.3 + BTLEAdvFixup-Tahoe 0.9.14（`-btleadv`）；修复连接蓝牙键盘导致系统蓝牙开关关闭的问题。 |
 | AirDrop | ✅ | ForbiddenItlwm-Tahoe 0.8.0-alpha.1（支持 25G429）+ BTLEAdvFixup-Tahoe 0.9.14 + `-btleadv`；重启后已确认 `awdl0` 存在、`ItlwmAWDLBuildCheck = verified`、`ItlwmAWDLMiState = on`，隔空投送可用。此前 0.7.0 因 `25G429` 未在内置校验列表而显示 `blocked: unverified macOS build`。 |
 | USB | ✅ | USBToolBox 1.2.0 + UTBMap 1.1 定制端口表。 |
-| 睡眠 / 唤醒 | ✅ | S0ixStandby 0.10.11 + `SSDT-DEEPIDLE.aml` + pmset；本机已验证短时/中午睡眠正常唤醒，长时间待机耗电未复测。 |
+| 睡眠 / 唤醒 | ✅ | S0ixStandby 0.10.11 + `SSDT-DEEPIDLE.aml` + `SSDT-G83-PWRWAKE.aml`（电源键 EC GPE 唤醒）+ pmset；本机已验证短时/中午睡眠正常唤醒，长时间待机耗电未复测。 |
 | 内屏（息屏）唤醒 | ✅ | 已验证熄屏/睡眠恢复；长时间熄屏场景待复测。 |
 | 内屏亮度 | ✅ | `SSDT-PNLF-XSPNLF.aml` + `-wex-blfix`。 |
 | `Fn` 亮度快捷键 | ✅ | BrightnessKeys 1.0.3。 |
@@ -66,7 +66,7 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | 问题 | 现状 / 处理 |
 |------|------------|
 | GPU hang / WindowServer watchdog panic | 已通过 WhateverXe 0.9.0 `feat/tgl-stampfix` 与 `-wex-tgl-no-posh`、`-wex-tgl-gpurec`、`-wex-tgl-stampfix` 解决微信冷启动 Metal 编译场景，并加入 TGL CSB12 同提交重复事件恢复逻辑，避免重复 completion 在无匹配队列时触发内核 panic；其他高负载场景继续观察。 |
-| 长时间睡眠耗电 / 异常唤醒 | 本机短时睡眠与唤醒正常；整夜待机与耗电未复测。若遇异常自动唤醒，建议优先用电源键唤醒。 |
+| 长时间睡眠耗电 / 异常唤醒 | 本机短时睡眠与唤醒正常；整夜待机与耗电未复测。已启用 `SSDT-G83-PWRWAKE.aml` 为 `\_SB.PWRB` 补充 EC GPE `0x6E` 的 `_PRW`，若遇无法唤醒优先短按电源键。 |
 | 关机偶发 `shutdown_stall_*.shutdownStall` | 属于用户态守护进程退出慢触发的 1 秒采样报告，非 kernel panic；新会话可正常启动。 |
 | 部分驱动默认关闭 | Realtek 读卡器、VoodooSMBus、VoodooRMI、DeepIdleInputWake、IntelBTPatcher 默认关闭，按需启用并自行测试。 |
 | macOS 15 Sequoia | 条件驱动条目保留但未本机验证；使用前按第 1 节调整 BTLEAdvFixup。 |
@@ -259,10 +259,11 @@ Dynabook X40-J（11 代 Tiger Lake）黑苹果 EFI，支持 macOS Tahoe（26.7+�
 | `SSDT-I2C0ADR.aml` | 为 VoodooI2C 补充 `I2C0` 的 `_ADR` |
 | `SSDT-PNLF-XSPNLF.aml` | 内置背光 PNLF（`APP0002`，`UID=0x13`） |
 | `SSDT-DEEPIDLE.aml` | 启用 Deep Idle 以配合 S0ixStandby |
+| `SSDT-G83-PWRWAKE.aml` | 为 `\_SB.PWRB` 补充 `_PRW`（EC GPE `0x6E`），使电源键可唤醒 Deep Idle（历史命名沿用 G83） |
 
 ### 保留但禁用的 SSDT 与 ACPI Patch
 
-- `SSDT-PNLF-TGL.aml`（备用 PNLF）、`SSDT-G83-Brightness.aml`（历史命名的亮度热键方案）、`SSDT-G83-RPWAKE.aml`、`SSDT-G83-PWRWAKE.aml` 均保留在目录中但默认禁用。
+- `SSDT-PNLF-TGL.aml`（备用 PNLF）、`SSDT-G83-Brightness.aml`（历史命名的亮度热键方案）、`SSDT-G83-RPWAKE.aml` 均保留在目录中但默认禁用。
 - 启用的 ACPI Patch：`OSYS: Windows 2013 -> Darwin`（暴露 TPD0 I2C）、`I2CN=SDS0 -> I2CN=1`（暴露 TPD0）、`TPD0 _STA -> Return(0x0F)`、`HDAS → HDEF`。
 - `HDAS → HDEF` 补丁注释中写的 `alcid=7` 是历史备注，实际启动参数为 `alcid=11`。
 - 其他 HPET/IRQ/热键/RP 唤醒/GPE 补丁在配置中保留为禁用状态，便于按需开启。
